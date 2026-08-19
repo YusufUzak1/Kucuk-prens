@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { PLANET_RADIUS, CHARACTER_HEIGHT, MOVE_SPEED, TURN_SPEED, JUMP_SPEED, GRAVITY } from '../constants';
 import { getSurfaceNormal, buildSurfaceOrientation, rotateAroundSphere } from '../utils/sphericalMath';
+import { resolveCollision } from '../utils/colliders';
 import { useKeyboardControls } from '../hooks/useSphericalMovement';
 import CharacterModel from './CharacterModel';
 import type { CharacterState } from '../types';
@@ -42,34 +43,42 @@ export default function Character({ stateRef }: CharacterProps) {
     if (rKey) turnAmount -= TURN_SPEED * delta;
 
     if (Math.abs(turnAmount) > 0.0001) {
-      // Rotate forward vector around the surface normal (yaw in tangent plane)
       const turnQuat = new THREE.Quaternion().setFromAxisAngle(normal, turnAmount);
       forward.applyQuaternion(turnQuat).normalize();
-      // Re-orthogonalize against normal to prevent drift
       forward.sub(normal.clone().multiplyScalar(forward.dot(normal))).normalize();
     }
 
     // --- Movement: W/S move along the (now rotated) forward direction ---
     let moveSpeed = 0;
     if (fKey) moveSpeed += MOVE_SPEED;
-    if (bKey) moveSpeed -= MOVE_SPEED * 0.6; // backward is slower
+    if (bKey) moveSpeed -= MOVE_SPEED * 0.6;
 
     const isMoving = Math.abs(moveSpeed) > 0.01 || Math.abs(turnAmount) > 0.001;
     isMovingRef.current = isMoving;
     isRunningRef.current = fKey && !bKey;
 
     if (Math.abs(moveSpeed) > 0.01) {
+      // Save pre-move position for collision fallback
+      const prevPosition = position.clone();
+
       const moveDir = forward.clone().normalize();
       if (moveSpeed < 0) moveDir.negate();
 
-      // Angle swept this frame: linear speed / radius = angular speed.
       const angle = (Math.abs(moveSpeed) * delta) / PLANET_RADIUS;
-
-      // Rotate position around the planet center, and apply the SAME
-      // rotation to `forward` so the character's facing direction stays
-      // consistent with the sphere's curvature as it travels.
       const rotation = rotateAroundSphere(position, normal, moveDir, angle);
-      forward.applyQuaternion(rotation);
+
+      // --- Spherical Collision Detection & Resolution ---
+      const resolvedPos = resolveCollision(prevPosition, position);
+      if (!resolvedPos.equals(position)) {
+        // Collision happened — use the resolved (pushed-out) position
+        position.copy(resolvedPos);
+        // Recompute forward to stay consistent with the actual movement
+        const actualNormal = getSurfaceNormal(position);
+        forward.sub(actualNormal.clone().multiplyScalar(forward.dot(actualNormal))).normalize();
+      } else {
+        // No collision — apply the same rotation to forward as usual
+        forward.applyQuaternion(rotation);
+      }
     }
 
     // --- Smooth body lean on turns (visual only) ---
@@ -89,8 +98,7 @@ export default function Character({ stateRef }: CharacterProps) {
       isGrounded.current = true;
     }
 
-    // Snap to the exact orbit radius (+ jump offset) every frame — guards
-    // against float drift from the rotation step above.
+    // Snap to the exact orbit radius (+ jump offset) every frame
     const newNormal = getSurfaceNormal(position);
     const restRadius = PLANET_RADIUS + CHARACTER_HEIGHT + jumpOffset.current;
     position.copy(newNormal.clone().multiplyScalar(restRadius));
@@ -107,11 +115,9 @@ export default function Character({ stateRef }: CharacterProps) {
 
   return (
     <group ref={groupRef}>
-      {/* Inner group for body lean tilt effect on turns */}
       <group rotation={[0, 0, 0]}>
         <CharacterModel isMovingRef={isMovingRef} leanRef={currentLean} />
       </group>
     </group>
   );
 }
-

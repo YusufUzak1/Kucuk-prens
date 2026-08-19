@@ -16,98 +16,130 @@ function BaobabSprout({ latitude, longitude, scale = 1, swaySpeed = 2 }: SproutP
   const sproutGroupRef = useRef<THREE.Group>(null);
 
   const { position, orientation } = useMemo(() => {
-    const lat = latitude;
-    const lon = longitude;
     const r = PLANET_RADIUS;
-
     const pos = new THREE.Vector3(
-      r * Math.cos(lat) * Math.sin(lon),
-      r * Math.sin(lat),
-      r * Math.cos(lat) * Math.cos(lon)
+      r * Math.cos(latitude) * Math.sin(longitude),
+      r * Math.sin(latitude),
+      r * Math.cos(latitude) * Math.cos(longitude)
     );
-
     const normal = getSurfaceNormal(pos);
     let forward = new THREE.Vector3(0, 0, 1);
-    if (Math.abs(normal.dot(forward)) > 0.9) {
-      forward = new THREE.Vector3(1, 0, 0);
-    }
+    if (Math.abs(normal.dot(forward)) > 0.9) forward = new THREE.Vector3(1, 0, 0);
     forward.sub(normal.clone().multiplyScalar(forward.dot(normal))).normalize();
-
     const quat = buildSurfaceOrientation(normal, forward);
     return { position: pos, orientation: quat };
   }, [latitude, longitude]);
 
-  // Subtle living sway animation for the invasive sprout
+  // Living sway and creep animation
   useFrame(({ clock }) => {
     if (sproutGroupRef.current) {
       const t = clock.getElapsedTime() * swaySpeed;
-      sproutGroupRef.current.rotation.z = Math.sin(t) * 0.08;
-      sproutGroupRef.current.rotation.x = Math.cos(t * 0.8) * 0.06;
+      sproutGroupRef.current.rotation.z = Math.sin(t) * 0.1;
+      sproutGroupRef.current.rotation.x = Math.cos(t * 0.7) * 0.07;
     }
   });
 
   return (
     <group position={position} quaternion={orientation} scale={scale}>
-      {/* Root Base Mound */}
-      <mesh position={[0, 0.04, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.22, 0.35, 0.08, 12]} />
-        <meshStandardMaterial color="#533c2a" roughness={0.9} />
+      {/* === Root Base Mound — earth cracking === */}
+      <mesh position={[0, 0.06, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.28, 0.45, 0.12, 14]} />
+        <meshStandardMaterial color="#4a3728" roughness={0.92} />
       </mesh>
 
-      {/* Creeping Root Tendrils burrowing into the planet crust */}
-      {[0, 2.1, 4.2].map((ang, i) => (
+      {/* Cracked soil ring around the base */}
+      <mesh position={[0, 0.01, 0]} receiveShadow>
+        <cylinderGeometry args={[0.5, 0.55, 0.02, 14]} />
+        <meshStandardMaterial color="#6b5b44" roughness={0.95} transparent opacity={0.7} />
+      </mesh>
+
+      {/* Creeping Root Tendrils */}
+      {[0, 1.5, 3.0, 4.5].map((ang, i) => (
         <mesh
-          key={i}
-          position={[Math.cos(ang) * 0.28, 0.02, Math.sin(ang) * 0.28]}
-          rotation={[0, ang, 0]}
+          key={`root-${i}`}
+          position={[Math.cos(ang) * 0.38, 0.03, Math.sin(ang) * 0.38]}
+          rotation={[0.1, ang, 0]}
           castShadow
         >
-          <boxGeometry args={[0.2, 0.04, 0.08]} />
-          <meshStandardMaterial color="#6e4d34" roughness={0.9} />
+          <boxGeometry args={[0.25, 0.05, 0.08]} />
+          <meshStandardMaterial color="#5d4230" roughness={0.9} />
         </mesh>
       ))}
 
-      {/* Main Sprout Stem & Foliage Group */}
-      <group ref={sproutGroupRef} position={[0, 0.08, 0]}>
-        {/* Curving Baobab Young Stem */}
-        <mesh position={[0, 0.25, 0]} rotation={[0.1, 0, 0.05]} castShadow>
-          <cylinderGeometry args={[0.08, 0.14, 0.5, 12]} />
-          <meshStandardMaterial color="#795548" roughness={0.8} />
+      {/* === Main Sprout — trunk and canopy === */}
+      <group ref={sproutGroupRef} position={[0, 0.12, 0]}>
+        {/* Thick young baobab trunk */}
+        <mesh position={[0, 0.3, 0]} rotation={[0.08, 0, 0.04]} castShadow>
+          <cylinderGeometry args={[0.1, 0.18, 0.6, 12]} />
+          <meshStandardMaterial color="#6d4c2e" roughness={0.85} />
         </mesh>
 
-        {/* Upper Branches */}
-        <mesh position={[0.07, 0.52, 0.03]} rotation={[0.4, 0.2, -0.3]} castShadow>
-          <cylinderGeometry args={[0.04, 0.07, 0.25, 8]} />
-          <meshStandardMaterial color="#8d6e63" roughness={0.8} />
-        </mesh>
-        <mesh position={[-0.06, 0.5, -0.04]} rotation={[-0.3, -0.2, 0.4]} castShadow>
-          <cylinderGeometry args={[0.04, 0.07, 0.24, 8]} />
-          <meshStandardMaterial color="#8d6e63" roughness={0.8} />
+        {/* Trunk bark texture rings */}
+        {[0.18, 0.32, 0.46].map((h, i) => (
+          <mesh key={`bark-${i}`} position={[0, h, 0]}>
+            <torusGeometry args={[0.11 + i * 0.01, 0.015, 8, 16]} />
+            <meshStandardMaterial color="#5a3d22" roughness={0.95} />
+          </mesh>
+        ))}
+
+        {/* Branch 1 */}
+        <mesh position={[0.1, 0.6, 0.05]} rotation={[0.35, 0.3, -0.4]} castShadow>
+          <cylinderGeometry args={[0.04, 0.08, 0.3, 8]} />
+          <meshStandardMaterial color="#7a5c3e" roughness={0.85} />
         </mesh>
 
-        {/* Fresh Invasive Baobab Leaves */}
-        <mesh position={[0.12, 0.65, 0.06]} castShadow>
-          <sphereGeometry args={[0.15, 10, 10]} />
-          <meshStandardMaterial color="#2e7d32" roughness={0.6} />
+        {/* Branch 2 */}
+        <mesh position={[-0.08, 0.58, -0.06]} rotation={[-0.3, -0.3, 0.5]} castShadow>
+          <cylinderGeometry args={[0.04, 0.08, 0.28, 8]} />
+          <meshStandardMaterial color="#7a5c3e" roughness={0.85} />
         </mesh>
-        <mesh position={[-0.1, 0.63, -0.07]} castShadow>
+
+        {/* Branch 3 (smaller) */}
+        <mesh position={[0.04, 0.64, -0.1]} rotation={[-0.5, 0.6, 0.2]} castShadow>
+          <cylinderGeometry args={[0.03, 0.06, 0.22, 8]} />
+          <meshStandardMaterial color="#7a5c3e" roughness={0.85} />
+        </mesh>
+
+        {/* === Canopy — dense threatening leaf clusters === */}
+        {/* Main top cluster */}
+        <mesh position={[0, 0.78, 0]} castShadow>
+          <sphereGeometry args={[0.22, 12, 12]} />
+          <meshStandardMaterial color="#2d6b2e" roughness={0.55} />
+        </mesh>
+
+        {/* Left cluster */}
+        <mesh position={[0.18, 0.72, 0.08]} castShadow>
+          <sphereGeometry args={[0.18, 10, 10]} />
+          <meshStandardMaterial color="#348735" roughness={0.55} />
+        </mesh>
+
+        {/* Right cluster */}
+        <mesh position={[-0.15, 0.7, -0.1]} castShadow>
+          <sphereGeometry args={[0.17, 10, 10]} />
+          <meshStandardMaterial color="#3a9440" roughness={0.55} />
+        </mesh>
+
+        {/* Top small cluster */}
+        <mesh position={[0.06, 0.9, -0.04]} castShadow>
           <sphereGeometry args={[0.14, 10, 10]} />
-          <meshStandardMaterial color="#388e3c" roughness={0.6} />
+          <meshStandardMaterial color="#2e8030" roughness={0.55} />
         </mesh>
-        <mesh position={[0, 0.72, 0]} castShadow>
-          <sphereGeometry args={[0.16, 10, 10]} />
-          <meshStandardMaterial color="#43a047" roughness={0.6} />
+
+        {/* Growing tip (lighter green) */}
+        <mesh position={[0, 0.98, 0]} castShadow>
+          <coneGeometry args={[0.08, 0.15, 8]} />
+          <meshStandardMaterial color="#68c96c" roughness={0.5} />
         </mesh>
       </group>
 
-      {/* Little spore indicator sparkles */}
+      {/* Threatening green glow spores */}
       <Sparkles
-        position={[0, 0.5, 0]}
-        count={6}
-        scale={[0.6, 0.6, 0.6]}
-        size={2.0}
-        speed={0.3}
-        color="#81c784"
+        position={[0, 0.6, 0]}
+        count={10}
+        scale={[0.8, 0.8, 0.8]}
+        size={2.2}
+        speed={0.35}
+        color="#7bed7b"
         opacity={0.6}
       />
     </group>
@@ -115,8 +147,7 @@ function BaobabSprout({ latitude, longitude, scale = 1, swaySpeed = 2 }: SproutP
 }
 
 /**
- * Baobab Sprouts scattered on the planet surface.
- * The Little Prince must weed these out every morning to protect his tiny asteroid!
+ * Baobab Sprouts on Asteroid B-612 — must be pulled every morning!
  */
 export default function Baobabs() {
   const sproutLocations = useMemo(
