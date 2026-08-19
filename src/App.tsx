@@ -1,39 +1,60 @@
 import { Canvas } from '@react-three/fiber';
-import { Suspense, useRef } from 'react';
+import { Suspense, useRef, useState, useEffect } from 'react';
 import * as THREE from 'three';
-import Planet from './components/Planet';
-import Atmosphere from './components/Atmosphere';
-import Rose from './components/Rose';
-import Volcanoes from './components/Volcanoes';
-import Baobabs from './components/Baobabs';
-import Character from './components/Character';
 import Lights from './components/Lights';
 import CameraRig from './components/CameraRig';
 import SpaceBackground from './components/SpaceBackground';
-import { PLANET_RADIUS, CHARACTER_HEIGHT } from './constants';
+import DialogueUI from './components/DialogueUI';
+import Sun from './components/Sun';
+import Character from './components/Character';
+import AsteroidB612 from './components/AsteroidB612';
+import Asteroid325 from './components/Asteroid325';
+import Asteroid326 from './components/Asteroid326';
+import Asteroid327 from './components/Asteroid327';
+import Asteroid328 from './components/Asteroid328';
+import Asteroid329 from './components/Asteroid329';
+import Asteroid330 from './components/Asteroid330';
+import TravelUI from './components/TravelUI';
+import { CHARACTER_HEIGHT } from './constants';
 import type { CharacterState } from './types';
+import { PlanetProvider, usePlanet } from './contexts/PlanetContext';
+import type { SphereCollider } from './utils/colliders';
 
-export default function App() {
-  // Shared, mutable per-frame state — created once, mutated by Character,
-  // read by CameraRig. Kept out of React state on purpose (see types.ts).
+function GameContent() {
+  const { config, planetIndex } = usePlanet();
+  const [colliders, setColliders] = useState<SphereCollider[]>([]);
+
+  // Shared, mutable per-frame state
   const characterState = useRef<CharacterState>({
-    position: new THREE.Vector3(0, PLANET_RADIUS + CHARACTER_HEIGHT, 0),
+    position: new THREE.Vector3(0, config.radius + CHARACTER_HEIGHT, 0),
     forward: new THREE.Vector3(0, 0, -1),
     normal: new THREE.Vector3(0, 1, 0),
+    planetRadius: config.radius,
   }).current;
 
+  // Sync state ref when planet radius changes
+  useEffect(() => {
+    characterState.planetRadius = config.radius;
+    // We don't snap position immediately here, Character.tsx will do it in useFrame
+  }, [config.radius, characterState]);
+
   return (
-    <div style={{ width: '100vw', height: '100vh', background: '#4a90e2', position: 'relative' }}>
+    <>
       <Canvas shadows camera={{ fov: 50, near: 0.1, far: 100, position: [0, 4, 12] }}>
         <Suspense fallback={null}>
           <SpaceBackground />
+          <Sun />
           <Lights />
-          <Planet />
-          <Atmosphere />
-          <Rose latitude={1.32} longitude={Math.PI} />
-          <Volcanoes />
-          <Baobabs />
-          <Character stateRef={characterState} />
+
+          {planetIndex === 0 && <AsteroidB612 onCollidersReady={setColliders} />}
+          {planetIndex === 1 && <Asteroid325 onCollidersReady={setColliders} />}
+          {planetIndex === 2 && <Asteroid326 onCollidersReady={setColliders} />}
+          {planetIndex === 3 && <Asteroid327 onCollidersReady={setColliders} />}
+          {planetIndex === 4 && <Asteroid328 onCollidersReady={setColliders} />}
+          {planetIndex === 5 && <Asteroid329 onCollidersReady={setColliders} />}
+          {planetIndex === 6 && <Asteroid330 onCollidersReady={setColliders} />}
+
+          <Character stateRef={characterState} colliders={colliders} />
           <CameraRig stateRef={characterState} />
         </Suspense>
       </Canvas>
@@ -69,6 +90,19 @@ export default function App() {
         <span style={{ opacity: 0.3 }}>|</span>
         <span><strong>Tekerlek</strong> Zoom</span>
       </div>
+
+      <DialogueUI stateRef={characterState} />
+      <TravelUI />
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <div style={{ width: '100vw', height: '100vh', background: '#4a90e2', position: 'relative' }}>
+      <PlanetProvider>
+        <GameContent />
+      </PlanetProvider>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Sparkles } from '@react-three/drei';
-import { PLANET_RADIUS } from '../constants';
+import { usePlanet } from '../contexts/PlanetContext';
 import { buildSurfaceOrientation, getSurfaceNormal } from '../utils/sphericalMath';
 
 interface RoseProps {
@@ -15,11 +15,13 @@ export default function Rose({ latitude = 0.35, longitude = 0.5 }: RoseProps) {
   const groupRef = useRef<THREE.Group>(null);
   const lightRef = useRef<THREE.PointLight>(null);
 
+  const { config } = usePlanet();
+
   // Compute exact position and upright orientation on the sphere
   const { position, orientation } = useMemo(() => {
     const lat = latitude;
     const lon = longitude;
-    const r = PLANET_RADIUS;
+    const r = config.radius;
 
     const pos = new THREE.Vector3(
       r * Math.cos(lat) * Math.sin(lon),

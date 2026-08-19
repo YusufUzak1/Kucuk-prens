@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Sparkles } from '@react-three/drei';
-import { PLANET_RADIUS } from '../constants';
+import { usePlanet } from '../contexts/PlanetContext';
 import { buildSurfaceOrientation, getSurfaceNormal } from '../utils/sphericalMath';
 
 /* ------------------------------------------------------------------ */
@@ -27,11 +27,12 @@ function SingleVolcano({
   height = 0.38,
   baseRadius = 0.5,
 }: VolcanoProps) {
+  const { config } = usePlanet();
   const lightRef = useRef<THREE.PointLight>(null);
   const smokeRef = useRef<THREE.Group>(null);
 
   const { position, orientation } = useMemo(() => {
-    const r = PLANET_RADIUS;
+    const r = config.radius;
     const pos = new THREE.Vector3(
       r * Math.cos(latitude) * Math.sin(longitude),
       r * Math.sin(latitude),
@@ -304,6 +305,8 @@ function SingleVolcano({
 /*  (near the north pole where the character spawns).                 */
 /* ------------------------------------------------------------------ */
 export default function Volcanoes() {
+  const { config } = usePlanet();
+
   return (
     <group>
       {/* Active Volcano #1 — breakfast cooking volcano (slightly tallest) */}

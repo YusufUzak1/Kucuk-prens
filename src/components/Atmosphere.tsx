@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { PLANET_RADIUS } from '../constants';
+import { usePlanet } from '../contexts/PlanetContext';
 
 /**
  * Custom Fresnel & Sky Shader for an immersive atmospheric dome.
@@ -90,9 +90,11 @@ function CloudPuff({ position, scale = 1, rotationSpeed = 0.05 }: { position: [n
  * Multi-layer clouds orbiting high above the Little Prince's planet.
  */
 function CloudLayer() {
+  const { config } = usePlanet();
+  const radius = config.radius;
   const groupRef = useRef<THREE.Group>(null);
   // High altitude clouds so they never collide with the character on the ground
-  const cloudBaseDistance = PLANET_RADIUS + 4.2;
+  const cloudBaseDistance = radius + 4.2;
 
   // Generate 16 distributed clouds at high sky altitude
   const cloudData = useMemo(() => {
@@ -140,14 +142,16 @@ function CloudLayer() {
 /**
  * Atmospheric floating stardust, pollen, and spores floating in the sky.
  */
-function AtmosphericMotes({ count = 250 }: { count?: number }) {
+function DustLayer({ count = 250 }: { count?: number }) {
+  const { config } = usePlanet();
+  const radius = config.radius;
   const pointsRef = useRef<THREE.Points>(null);
 
   const positions = useMemo(() => {
     const pos = new Float32Array(count * 3);
 
     for (let i = 0; i < count; i++) {
-      const r = PLANET_RADIUS + 0.3 + Math.random() * 5.0;
+      const r = radius + 0.3 + Math.random() * 5.0;
       const u = Math.random();
       const v = Math.random();
       const theta = u * 2.0 * Math.PI;
@@ -194,6 +198,8 @@ function AtmosphericMotes({ count = 250 }: { count?: number }) {
  * Complete Sky & Atmosphere Layer Component
  */
 export default function Atmosphere() {
+  const { config } = usePlanet();
+  const radius = config.radius;
   const atmosphereRef = useRef<THREE.Mesh>(null);
 
   const uniforms = useMemo(
@@ -210,7 +216,7 @@ export default function Atmosphere() {
     <group>
       {/* 1. Large Blue Sky Dome enclosing the player and planet */}
       <mesh ref={atmosphereRef} scale={1.7}>
-        <sphereGeometry args={[PLANET_RADIUS, 64, 64]} />
+        <sphereGeometry args={[radius, 64, 64]} />
         <shaderMaterial
           uniforms={uniforms}
           vertexShader={AtmosphereShader.vertexShader}
@@ -226,8 +232,7 @@ export default function Atmosphere() {
       <CloudLayer />
 
       {/* 3. Immersive Swirling Atmospheric Stardust */}
-      <AtmosphericMotes count={220} />
+      <DustLayer count={150} />
     </group>
   );
 }
-

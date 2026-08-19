@@ -1,18 +1,19 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { PLANET_RADIUS, CHARACTER_HEIGHT, MOVE_SPEED, TURN_SPEED, JUMP_SPEED, GRAVITY } from '../constants';
+import { CHARACTER_HEIGHT, MOVE_SPEED, TURN_SPEED, JUMP_SPEED, GRAVITY } from '../constants';
 import { getSurfaceNormal, buildSurfaceOrientation, rotateAroundSphere } from '../utils/sphericalMath';
-import { resolveCollision } from '../utils/colliders';
+import { resolveCollision, SphereCollider } from '../utils/colliders';
 import { useKeyboardControls } from '../hooks/useSphericalMovement';
 import CharacterModel from './CharacterModel';
 import type { CharacterState } from '../types';
 
 interface CharacterProps {
   stateRef: CharacterState;
+  colliders: SphereCollider[];
 }
 
-export default function Character({ stateRef }: CharacterProps) {
+export default function Character({ stateRef, colliders }: CharacterProps) {
   const groupRef = useRef<THREE.Group>(null);
   const input = useKeyboardControls();
 
@@ -32,7 +33,7 @@ export default function Character({ stateRef }: CharacterProps) {
   useFrame((_, delta) => {
     if (!groupRef.current) return;
 
-    const { position, forward } = stateRef;
+    const { position, forward, planetRadius } = stateRef;
     const normal = getSurfaceNormal(position);
 
     const { forward: fKey, backward: bKey, left: lKey, right: rKey, jump: jumpKey } = input.current;
@@ -64,11 +65,11 @@ export default function Character({ stateRef }: CharacterProps) {
       const moveDir = forward.clone().normalize();
       if (moveSpeed < 0) moveDir.negate();
 
-      const angle = (Math.abs(moveSpeed) * delta) / PLANET_RADIUS;
+      const angle = (Math.abs(moveSpeed) * delta) / planetRadius;
       const rotation = rotateAroundSphere(position, normal, moveDir, angle);
 
       // --- Spherical Collision Detection & Resolution ---
-      const resolvedPos = resolveCollision(prevPosition, position);
+      const resolvedPos = resolveCollision(prevPosition, position, colliders);
       if (!resolvedPos.equals(position)) {
         // Collision happened — use the resolved (pushed-out) position
         position.copy(resolvedPos);
@@ -100,7 +101,7 @@ export default function Character({ stateRef }: CharacterProps) {
 
     // Snap to the exact orbit radius (+ jump offset) every frame
     const newNormal = getSurfaceNormal(position);
-    const restRadius = PLANET_RADIUS + CHARACTER_HEIGHT + jumpOffset.current;
+    const restRadius = planetRadius + CHARACTER_HEIGHT + jumpOffset.current;
     position.copy(newNormal.clone().multiplyScalar(restRadius));
     stateRef.normal.copy(newNormal);
 

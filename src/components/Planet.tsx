@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { PLANET_RADIUS, OUTLINE_COLOR, PLANET_OUTLINE_SCALE } from '../constants';
+import { OUTLINE_COLOR, PLANET_OUTLINE_SCALE } from '../constants';
+import { usePlanet } from '../contexts/PlanetContext';
 
 // Builds a small N-step gradient texture for MeshToonMaterial's `gradientMap`.
 // NEAREST filtering is required or three.js will smooth the bands away.
@@ -19,6 +20,8 @@ function useToonGradient(steps = 4) {
 }
 
 export default function Planet() {
+  const { config } = usePlanet();
+  const radius = config.radius;
   const meshRef = useRef<THREE.Mesh>(null);
   const gradientMap = useToonGradient(4);
 
@@ -29,12 +32,12 @@ export default function Planet() {
           from any viewing angle. Kept subtle (2% scale) since a huge sphere
           doesn't need a thick line the way a small character does. */}
       <mesh scale={PLANET_OUTLINE_SCALE}>
-        <sphereGeometry args={[PLANET_RADIUS, 64, 64]} />
+        <sphereGeometry args={[radius, 64, 64]} />
         <meshBasicMaterial color={OUTLINE_COLOR} side={THREE.BackSide} />
       </mesh>
 
       <mesh ref={meshRef} position={[0, 0, 0]} receiveShadow castShadow>
-        <sphereGeometry args={[PLANET_RADIUS, 64, 64]} />
+        <sphereGeometry args={[radius, 64, 64]} />
         <meshToonMaterial color="#5fa66a" gradientMap={gradientMap} />
       </mesh>
     </group>

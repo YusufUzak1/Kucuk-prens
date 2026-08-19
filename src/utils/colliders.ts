@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { PLANET_RADIUS } from '../constants';
 
 /**
  * Spherical collider definition.
@@ -18,8 +17,8 @@ export interface SphereCollider {
 /**
  * Convert a latitude/longitude pair to a 3D position on the planet sphere.
  */
-function latLonToPosition(lat: number, lon: number): THREE.Vector3 {
-  const r = PLANET_RADIUS;
+function latLonToPosition(lat: number, lon: number, planetRadius: number): THREE.Vector3 {
+  const r = planetRadius;
   return new THREE.Vector3(
     r * Math.cos(lat) * Math.sin(lon),
     r * Math.sin(lat),
@@ -29,10 +28,9 @@ function latLonToPosition(lat: number, lon: number): THREE.Vector3 {
 
 /**
  * Convert a linear surface radius to an angular radius on the sphere.
- * angularRadius = linearRadius / PLANET_RADIUS
  */
-function linearToAngular(linearRadius: number): number {
-  return linearRadius / PLANET_RADIUS;
+function toAngularRadius(linearRadius: number, planetRadius: number): number {
+  return linearRadius / planetRadius;
 }
 
 /**
@@ -57,17 +55,19 @@ const COLLIDER_DEFINITIONS = [
 ];
 
 /**
- * Pre-computed collider list. Created once at module load time.
+ * Create a collider list based on the provided planet radius.
  */
-export const COLLIDERS: SphereCollider[] = COLLIDER_DEFINITIONS.map((def) => ({
-  position: latLonToPosition(def.lat, def.lon),
-  angularRadius: linearToAngular(def.radius),
-  label: def.label,
-}));
+export function getColliders(planetRadius: number): SphereCollider[] {
+  return COLLIDER_DEFINITIONS.map((def) => ({
+    position: latLonToPosition(def.lat, def.lon, planetRadius),
+    angularRadius: toAngularRadius(def.radius, planetRadius),
+    label: def.label,
+  }));
+}
 
 /**
  * Compute the angular (great-circle) distance between two points on the sphere.
- * Both positions should be on the sphere surface (magnitude = PLANET_RADIUS).
+ * Both positions should be on the sphere surface.
  */
 export function angularDistance(a: THREE.Vector3, b: THREE.Vector3): number {
   const aN = a.clone().normalize();
@@ -81,8 +81,8 @@ export function angularDistance(a: THREE.Vector3, b: THREE.Vector3): number {
  * Check if a candidate position collides with any collider.
  * Returns true if the position is BLOCKED (inside a collider).
  */
-export function isPositionBlocked(candidatePos: THREE.Vector3): boolean {
-  for (const collider of COLLIDERS) {
+export function isPositionBlocked(candidatePos: THREE.Vector3, colliders: SphereCollider[]): boolean {
+  for (const collider of colliders) {
     const dist = angularDistance(candidatePos, collider.position);
     if (dist < collider.angularRadius) {
       return true;
@@ -98,9 +98,10 @@ export function isPositionBlocked(candidatePos: THREE.Vector3): boolean {
  */
 export function resolveCollision(
   currentPos: THREE.Vector3,
-  candidatePos: THREE.Vector3
+  candidatePos: THREE.Vector3,
+  colliders: SphereCollider[]
 ): THREE.Vector3 {
-  for (const collider of COLLIDERS) {
+  for (const collider of colliders) {
     const dist = angularDistance(candidatePos, collider.position);
     if (dist < collider.angularRadius) {
       // Push the candidate position out to the collider boundary.

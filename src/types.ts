@@ -8,4 +8,5 @@ export interface CharacterState {
   position: THREE.Vector3; // world-space position on the sphere surface
   forward: THREE.Vector3; // unit tangent vector: the direction the character faces/moves
   normal: THREE.Vector3; // unit vector from planet center to character (the "up")
+  planetRadius: number;
 }
