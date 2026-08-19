@@ -41,9 +41,9 @@ function linearToAngular(linearRadius: number): number {
  */
 const COLLIDER_DEFINITIONS = [
   // Volcanoes (3)
-  { lat: 0.75, lon: 1.1, radius: 1.3, label: 'volcano-active-1' },
-  { lat: 0.25, lon: 2.6, radius: 1.2, label: 'volcano-active-2' },
-  { lat: -0.5, lon: 0.85, radius: 1.1, label: 'volcano-extinct' },
+  { lat: 1.15, lon: 0.25, radius: 0.7, label: 'volcano-active-1' },
+  { lat: 1.05, lon: 0.65, radius: 0.65, label: 'volcano-active-2' },
+  { lat: 1.2, lon: -0.15, radius: 0.6, label: 'volcano-extinct' },
 
   // Rose (with bell jar and paravan)
   { lat: 1.32, lon: Math.PI, radius: 0.9, label: 'rose' },
