@@ -1,6 +1,7 @@
 export const PLANET_RADIUS = 9;
 export const CHARACTER_HEIGHT = 0.0; // character feet touch the surface directly
 export const MOVE_SPEED = 3.8; // radians-equivalent speed, tuned for larger planet
+export const TURN_SPEED = 3.2; // radians/sec — how fast A/D rotates the character
 export const CAMERA_DISTANCE = 4.2;
 export const CAMERA_HEIGHT = 1.8;
 
@@ -22,3 +23,5 @@ export const MODEL_SCALE = 0.02; // the Fox sample is authored at a very large s
 export const MODEL_ROTATION_OFFSET = Math.PI; // flip this to 0 if the model walks backward
 export const IDLE_CLIP = 'Survey';
 export const WALK_CLIP = 'Walk';
+export const RUN_CLIP = 'Run';
+

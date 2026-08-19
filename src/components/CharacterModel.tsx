@@ -16,14 +16,17 @@ import {
 interface CharacterModelProps {
   // Read every frame (not React state) so movement doesn't trigger re-renders.
   isMovingRef: MutableRefObject<boolean>;
+  // Smooth lean angle for body tilt on turns.
+  leanRef?: MutableRefObject<number>;
 }
 
 /**
  * Visual representation of the character: an animated, toon-shaded GLTF
  * model that crossfades between an idle clip and a walk clip based on
- * whether the character is currently moving.
+ * whether the character is currently moving. Applies a smooth body lean
+ * tilt when the character turns left/right.
  */
-export default function CharacterModel({ isMovingRef }: CharacterModelProps) {
+export default function CharacterModel({ isMovingRef, leanRef }: CharacterModelProps) {
   const groupRef = useRef<THREE.Group>(null);
   const { scene, animations } = useToonGLTF(MODEL_PATH, CHARACTER_OUTLINE_SCALE);
   const { actions } = useAnimations(animations, groupRef);
@@ -37,13 +40,19 @@ export default function CharacterModel({ isMovingRef }: CharacterModelProps) {
   }, [actions]);
 
   // Crossfade between idle/walk based on movement state, checked every frame.
+  // Also apply smooth body lean tilt from turning.
   useFrame(() => {
     const desired = isMovingRef.current ? WALK_CLIP : IDLE_CLIP;
-    if (desired === activeClip.current || !actions[desired]) return;
+    if (desired !== activeClip.current && actions[desired]) {
+      actions[desired]?.reset().fadeIn(0.25).play();
+      if (activeClip.current) actions[activeClip.current]?.fadeOut(0.25);
+      activeClip.current = desired;
+    }
 
-    actions[desired]?.reset().fadeIn(0.3).play();
-    if (activeClip.current) actions[activeClip.current]?.fadeOut(0.3);
-    activeClip.current = desired;
+    // Apply lean tilt (local Z-axis roll relative to the model's orientation)
+    if (groupRef.current && leanRef) {
+      groupRef.current.rotation.z = leanRef.current;
+    }
   });
 
   return (
@@ -52,3 +61,4 @@ export default function CharacterModel({ isMovingRef }: CharacterModelProps) {
     </group>
   );
 }
+
