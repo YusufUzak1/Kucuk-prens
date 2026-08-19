@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import Planet from './components/Planet';
 import Atmosphere from './components/Atmosphere';
 import Rose from './components/Rose';
+import Volcanoes from './components/Volcanoes';
+import Baobabs from './components/Baobabs';
 import Character from './components/Character';
 import Lights from './components/Lights';
 import CameraRig from './components/CameraRig';
@@ -29,6 +31,8 @@ export default function App() {
           <Planet />
           <Atmosphere />
           <Rose latitude={1.32} longitude={Math.PI} />
+          <Volcanoes />
+          <Baobabs />
           <Character stateRef={characterState} />
           <CameraRig stateRef={characterState} />
         </Suspense>

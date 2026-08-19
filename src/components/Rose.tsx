@@ -195,6 +195,52 @@ export default function Rose({ latitude = 0.35, longitude = 0.5 }: RoseProps) {
           <meshStandardMaterial color="#d61b3c" roughness={0.5} />
         </mesh>
       </group>
+
+      {/* --- The Windscreen / Paravan (Rüzgar Siperi) --- */}
+      {/* Placed behind the rose to shield her from the chilly galactic winds */}
+      <group position={[0, 0, -0.62]} rotation={[0, -0.15, 0]}>
+        {/* Center Panel */}
+        <group position={[0, 0.65, 0]}>
+          {/* Frame */}
+          <mesh castShadow receiveShadow>
+            <boxGeometry args={[0.5, 1.3, 0.03]} />
+            <meshStandardMaterial color="#d4a373" roughness={0.6} />
+          </mesh>
+          {/* Paper/Cloth Screen Inset */}
+          <mesh position={[0, 0, 0.005]}>
+            <planeGeometry args={[0.42, 1.18]} />
+            <meshStandardMaterial color="#fefae0" roughness={0.8} />
+          </mesh>
+        </group>
+
+        {/* Left Folding Panel */}
+        <group position={[-0.24, 0, 0]} rotation={[0, 0.55, 0]}>
+          <group position={[-0.23, 0.65, 0]}>
+            <mesh castShadow receiveShadow>
+              <boxGeometry args={[0.46, 1.3, 0.03]} />
+              <meshStandardMaterial color="#d4a373" roughness={0.6} />
+            </mesh>
+            <mesh position={[0, 0, 0.005]}>
+              <planeGeometry args={[0.38, 1.18]} />
+              <meshStandardMaterial color="#fefae0" roughness={0.8} />
+            </mesh>
+          </group>
+        </group>
+
+        {/* Right Folding Panel */}
+        <group position={[0.24, 0, 0]} rotation={[0, -0.55, 0]}>
+          <group position={[0.23, 0.65, 0]}>
+            <mesh castShadow receiveShadow>
+              <boxGeometry args={[0.46, 1.3, 0.03]} />
+              <meshStandardMaterial color="#d4a373" roughness={0.6} />
+            </mesh>
+            <mesh position={[0, 0, 0.005]}>
+              <planeGeometry args={[0.38, 1.18]} />
+              <meshStandardMaterial color="#fefae0" roughness={0.8} />
+            </mesh>
+          </group>
+        </group>
+      </group>
     </group>
   );
 }
