@@ -32,13 +32,13 @@ export default function Planet() {
           from any viewing angle. Kept subtle (2% scale) since a huge sphere
           doesn't need a thick line the way a small character does. */}
       <mesh scale={PLANET_OUTLINE_SCALE}>
-        <sphereGeometry args={[radius, 64, 64]} />
+        <sphereGeometry args={[radius, 32, 32]} />
         <meshBasicMaterial color={OUTLINE_COLOR} side={THREE.BackSide} />
       </mesh>
 
       <mesh ref={meshRef} position={[0, 0, 0]} receiveShadow castShadow>
-        <sphereGeometry args={[radius, 64, 64]} />
-        <meshToonMaterial color="#5fa66a" gradientMap={gradientMap} />
+        <sphereGeometry args={[radius, 32, 32]} />
+        <meshToonMaterial color={config.surfaceColor || "#5fa66a"} gradientMap={gradientMap} />
       </mesh>
     </group>
   );

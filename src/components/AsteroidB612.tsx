@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import Planet from './Planet';
 import Atmosphere from './Atmosphere';
 import Rose from './Rose';

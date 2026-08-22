@@ -8,22 +8,25 @@ const PLANET_NAMES = [
   "Asteroit 327 (Sarhoş)",
   "Asteroit 328 (İş Adamı)",
   "Asteroit 329 (Fenerci)",
-  "Asteroit 330 (Coğrafyacı)"
+  "Asteroit 330 (Coğrafyacı)",
+  "Dünya Gezegeni (Son Durak)"
 ];
 
 const PLANET_CONFIGS = [
-  { radius: 9, rotationSpeed: 0 },       // B-612
-  { radius: 5, rotationSpeed: 0 },       // 325 (King)
-  { radius: 8, rotationSpeed: 0 },       // 326 (Conceited)
-  { radius: 8, rotationSpeed: 0 },       // 327 (Drunkard)
-  { radius: 10, rotationSpeed: 0 },      // 328 (Businessman)
-  { radius: 3.5, rotationSpeed: 10 },    // 329 (Lamplighter) - Spins fast!
-  { radius: 20, rotationSpeed: 0 }       // 330 (Geographer)
+  { radius: 9, rotationSpeed: 0, surfaceColor: '#5fa66a' },       // B-612 (Yeşil)
+  { radius: 5, rotationSpeed: 0, surfaceColor: '#737a85' },       // 325 (Kral - Gri)
+  { radius: 8, rotationSpeed: 0, surfaceColor: '#4a88d6' },       // 326 (Kendini Beğenmiş - Mavi)
+  { radius: 8, rotationSpeed: 0, surfaceColor: '#7a5a40' },       // 327 (Sarhoş - Kahverengi)
+  { radius: 10, rotationSpeed: 0, surfaceColor: '#4d4d4d' },      // 328 (İş Adamı - Koyu Gri)
+  { radius: 3.5, rotationSpeed: 10, surfaceColor: '#b06135' },    // 329 (Fenerci - Turuncu)
+  { radius: 20, rotationSpeed: 0, surfaceColor: '#6da387' },      // 330 (Coğrafyacı - Camgöbeği/Açık Yeşil)
+  { radius: 24, rotationSpeed: 0, surfaceColor: '#dca462' }       // Dünya (Altın Çöl & Vaha - Son Durak)
 ];
 
 export default function TravelUI() {
   const { planetIndex, setPlanetIndex, setConfig } = usePlanet();
   const [isFading, setIsFading] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
 
   const handleTravel = () => {
     setIsFading(true);
@@ -46,39 +49,57 @@ export default function TravelUI() {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'flex-end',
-        gap: 12,
+        gap: 10,
         zIndex: 10,
       }}>
+        {/* Planet name badge */}
         <div style={{
-          background: 'rgba(15, 17, 26, 0.8)',
-          color: '#fff',
+          background: 'rgba(245, 240, 230, 0.12)',
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
+          color: 'rgba(255, 255, 255, 0.85)',
           padding: '8px 16px',
-          borderRadius: '12px',
-          fontWeight: 'bold',
-          letterSpacing: '1px',
-          boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
+          borderRadius: 20,
+          fontFamily: "'Cinzel', serif",
+          fontWeight: 600,
+          fontSize: 13,
+          letterSpacing: '0.06em',
+          border: '1px solid rgba(255, 255, 255, 0.12)',
+          boxShadow: '0 2px 12px rgba(0, 0, 0, 0.12)',
+          userSelect: 'none',
         }}>
-          🌍 {PLANET_NAMES[planetIndex]}
+          ✦ {PLANET_NAMES[planetIndex]}
         </div>
 
+        {/* Travel button */}
         <button 
           onClick={handleTravel}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
           style={{
-            background: 'linear-gradient(45deg, #FF6B6B, #FF8E53)',
-            color: 'white',
-            border: 'none',
-            padding: '12px 24px',
-            borderRadius: '24px',
+            background: isHovered
+              ? 'rgba(215, 190, 145, 0.3)'
+              : 'rgba(215, 190, 145, 0.15)',
+            backdropFilter: 'blur(16px)',
+            WebkitBackdropFilter: 'blur(16px)',
+            color: 'rgba(255, 248, 230, 0.9)',
+            border: '1px solid rgba(215, 190, 145, 0.3)',
+            padding: '10px 22px',
+            borderRadius: 20,
             cursor: 'pointer',
-            fontWeight: 'bold',
-            fontSize: '14px',
-            boxShadow: '0 4px 15px rgba(255, 107, 107, 0.4)',
-            transition: 'transform 0.2s',
+            fontFamily: "'Cinzel', serif",
+            fontWeight: 600,
+            fontSize: 13,
+            letterSpacing: '0.06em',
+            boxShadow: isHovered
+              ? '0 4px 20px rgba(215, 190, 145, 0.2)'
+              : '0 2px 12px rgba(0, 0, 0, 0.1)',
+            transform: isHovered ? 'translateY(-1px)' : 'translateY(0)',
+            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+            userSelect: 'none',
           }}
-          onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-          onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
         >
-          🕊️ Göçmen Kuşlarla Seyahat Et
+          ✧ Göçmen Kuşlarla Seyahat Et
         </button>
       </div>
 

@@ -60,9 +60,9 @@ export default function Grass() {
     }
     
     meshRef.current.instanceMatrix.needsUpdate = true;
-  }, [dummy, grassCount]);
+  }, [dummy, grassCount, config.radius]);
 
-  useFrame(({ clock }) => {
+  useFrame(() => {
     if (meshRef.current?.material) {
       // Simple wind effect passed to shader if we were using a custom shader, 
       // but for standard material we'll just leave it static or slowly pulse color.

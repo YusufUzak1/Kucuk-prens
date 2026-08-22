@@ -151,7 +151,6 @@ function BaobabSprout({ latitude, longitude, scale = 1, swaySpeed = 2 }: SproutP
  * Baobab Sprouts on Asteroid B-612 — must be pulled every morning!
  */
 export default function Baobabs() {
-  const { config } = usePlanet();
   const sproutLocations = useMemo(
     () => [
       { lat: 0.95, lon: -1.2, scale: 0.85, speed: 2.2 },

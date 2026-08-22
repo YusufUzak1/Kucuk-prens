@@ -88,136 +88,6 @@ const POTATO_DARK = '#6b4b28';
  *    cowlick, instead of slicked-back locks.
  *  - A long, thin, animated scarf trailing off to one side in the wind.
  */
-export default function LittlePrinceModel({ isMovingRef, leanRef }: LittlePrinceModelProps) {
-  const rootGroupRef = useRef<THREE.Group>(null);
-  const bodyGroupRef = useRef<THREE.Group>(null);
-  const chestGroupRef = useRef<THREE.Group>(null);
-  const headGroupRef = useRef<THREE.Group>(null);
-  const hairGroupRef = useRef<THREE.Group>(null);
-
-  // Leg joints
-  const leftHipRef = useRef<THREE.Group>(null);
-  const leftKneeRef = useRef<THREE.Group>(null);
-  const rightHipRef = useRef<THREE.Group>(null);
-  const rightKneeRef = useRef<THREE.Group>(null);
-
-  // Arm joints - arms rest in a "holding" pose, so animation on these is
-  // subtle rather than a full walking swing.
-  const leftShoulderRef = useRef<THREE.Group>(null);
-  const leftElbowRef = useRef<THREE.Group>(null);
-  const rightShoulderRef = useRef<THREE.Group>(null);
-  const rightElbowRef = useRef<THREE.Group>(null);
-
-  // Scarf segments for the dynamic flowing-wind simulation
-  const scarfSegment1Ref = useRef<THREE.Group>(null);
-  const scarfSegment2Ref = useRef<THREE.Group>(null);
-  const scarfSegment3Ref = useRef<THREE.Group>(null);
-  const scarfSegment4Ref = useRef<THREE.Group>(null);
-  const scarfSegment5Ref = useRef<THREE.Group>(null);
-
-  // Animation clocks
-  const walkPhase = useRef(0);
-  const idlePhase = useRef(0);
-  const currentSpeed = useRef(0);
-
-  useFrame((_, delta) => {
-    const isMoving = isMovingRef.current;
-    const targetSpeed = isMoving ? 1.0 : 0.0;
-    currentSpeed.current += (targetSpeed - currentSpeed.current) * Math.min(1, delta * 8);
-    const speed = currentSpeed.current;
-
-    walkPhase.current += delta * 9.0 * (speed > 0.1 ? speed : 0.4);
-    idlePhase.current += delta * 2.2;
-
-    const wT = walkPhase.current;
-    const iT = idlePhase.current;
-
-    // === LEGS: hip swing + knee flexion ===
-    if (leftHipRef.current && rightHipRef.current) {
-      const hipSwing = Math.sin(wT) * 0.55 * speed;
-      leftHipRef.current.rotation.x = hipSwing;
-      rightHipRef.current.rotation.x = -hipSwing;
-      leftHipRef.current.position.y = HIP_Y + Math.max(0, Math.sin(wT)) * 0.025 * speed;
-      rightHipRef.current.position.y = HIP_Y + Math.max(0, -Math.sin(wT)) * 0.025 * speed;
-    }
-    if (leftKneeRef.current && rightKneeRef.current) {
-      const leftFlex = Math.pow(Math.max(0, Math.cos(wT)), 1.4) * 1.15 * speed;
-      const rightFlex = Math.pow(Math.max(0, -Math.cos(wT)), 1.4) * 1.15 * speed;
-      leftKneeRef.current.rotation.x = -leftFlex - 0.05 - Math.sin(iT * 1.3) * 0.012 * (1 - speed);
-      rightKneeRef.current.rotation.x = -rightFlex - 0.05 - Math.sin(iT * 1.3) * 0.012 * (1 - speed);
-    }
-
-    // === ARMS: small holding-pose sway, not a full walking swing (the
-    // character is hugging the potato against its chest) ===
-    if (leftShoulderRef.current && rightShoulderRef.current) {
-      const sway = Math.sin(wT) * 0.06 * speed;
-      leftShoulderRef.current.rotation.x = sway + Math.sin(iT) * 0.02;
-      rightShoulderRef.current.rotation.x = -sway + Math.sin(iT) * 0.02;
-    }
-    if (leftElbowRef.current && rightElbowRef.current) {
-      const flex = Math.sin(iT * 1.1) * 0.03;
-      leftElbowRef.current.rotation.x = flex;
-      rightElbowRef.current.rotation.x = flex;
-    }
-
-    // === BODY & HIPS BOBBING ===
-    if (bodyGroupRef.current) {
-      const stepBob = Math.abs(Math.sin(wT)) * 0.026 * speed;
-      const breathBob = Math.sin(iT) * 0.01 * (1 - speed);
-      bodyGroupRef.current.position.y = stepBob + breathBob;
-      bodyGroupRef.current.rotation.y = Math.sin(wT) * 0.06 * speed;
-    }
-
-    // === CHEST BREATHING & TWIST ===
-    if (chestGroupRef.current) {
-      chestGroupRef.current.rotation.y = -Math.sin(wT) * 0.045 * speed;
-      chestGroupRef.current.rotation.x = Math.sin(iT * 1.5) * 0.015 * (1 - speed) + speed * 0.03;
-    }
-
-    // === HEAD BOB & TILT ===
-    if (headGroupRef.current) {
-      headGroupRef.current.rotation.y = Math.sin(wT * 0.5) * 0.05 * speed + Math.sin(iT * 0.5) * 0.04;
-      headGroupRef.current.rotation.z = Math.sin(wT) * 0.02 * speed;
-      headGroupRef.current.rotation.x = Math.sin(iT) * 0.02 * (1 - speed) - speed * 0.02;
-    }
-
-    // === HAIR SWAY ===
-    if (hairGroupRef.current) {
-      hairGroupRef.current.rotation.x = Math.sin(wT * 2) * 0.035 * speed + Math.sin(iT * 1.8) * 0.015;
-    }
-
-    // === DYNAMIC FLOWING SCARF ===
-    const windT = performance.now() * 0.005;
-    const waveFreq = 2.6 + speed * 3.2;
-    const waveAmp = 0.16 + speed * 0.22;
-
-    if (scarfSegment1Ref.current) {
-      scarfSegment1Ref.current.rotation.x = 0.1 + speed * 0.2 + Math.sin(windT * waveFreq) * waveAmp * 0.4;
-      scarfSegment1Ref.current.rotation.y = 0.55 + Math.cos(windT * waveFreq * 0.7) * 0.12;
-    }
-    if (scarfSegment2Ref.current) {
-      scarfSegment2Ref.current.rotation.x = 0.08 + speed * 0.15 + Math.sin(windT * waveFreq - 0.7) * waveAmp * 0.8;
-      scarfSegment2Ref.current.rotation.y = Math.sin(windT * waveFreq * 0.6 - 0.5) * 0.18;
-    }
-    if (scarfSegment3Ref.current) {
-      scarfSegment3Ref.current.rotation.x = 0.06 + speed * 0.12 + Math.sin(windT * waveFreq - 1.4) * waveAmp * 1.0;
-      scarfSegment3Ref.current.rotation.y = Math.sin(windT * waveFreq * 0.6 - 1.0) * 0.22;
-    }
-    if (scarfSegment4Ref.current) {
-      scarfSegment4Ref.current.rotation.x = speed * 0.1 + Math.sin(windT * waveFreq - 2.1) * waveAmp * 1.2;
-      scarfSegment4Ref.current.rotation.y = Math.sin(windT * waveFreq * 0.6 - 1.5) * 0.26;
-    }
-    if (scarfSegment5Ref.current) {
-      scarfSegment5Ref.current.rotation.x = speed * 0.08 + Math.sin(windT * waveFreq - 2.8) * waveAmp * 1.4;
-      scarfSegment5Ref.current.rotation.y = Math.sin(windT * waveFreq * 0.6 - 2.0) * 0.3;
-    }
-
-    // === LEAN TILT (TURNING) ===
-    if (rootGroupRef.current && leanRef) {
-      rootGroupRef.current.rotation.z = leanRef.current;
-    }
-  });
-
   // Simple rounded "mitten" hand - matches the soft, paw-like hands in the
   // reference illustration rather than articulated fingers.
   const Hand = ({ mirror }: { mirror: boolean }) => {
@@ -335,6 +205,138 @@ export default function LittlePrinceModel({ isMovingRef, leanRef }: LittlePrince
       </group>
     );
   };
+export default function LittlePrinceModel({ isMovingRef, leanRef }: LittlePrinceModelProps) {
+  const rootGroupRef = useRef<THREE.Group>(null);
+  const bodyGroupRef = useRef<THREE.Group>(null);
+  const chestGroupRef = useRef<THREE.Group>(null);
+  const headGroupRef = useRef<THREE.Group>(null);
+  const hairGroupRef = useRef<THREE.Group>(null);
+
+  // Leg joints
+  const leftHipRef = useRef<THREE.Group>(null);
+  const leftKneeRef = useRef<THREE.Group>(null);
+  const rightHipRef = useRef<THREE.Group>(null);
+  const rightKneeRef = useRef<THREE.Group>(null);
+
+  // Arm joints - arms rest in a "holding" pose, so animation on these is
+  // subtle rather than a full walking swing.
+  const leftShoulderRef = useRef<THREE.Group>(null);
+  const leftElbowRef = useRef<THREE.Group>(null);
+  const rightShoulderRef = useRef<THREE.Group>(null);
+  const rightElbowRef = useRef<THREE.Group>(null);
+
+  // Scarf segments for the dynamic flowing-wind simulation
+  const scarfSegment1Ref = useRef<THREE.Group>(null);
+  const scarfSegment2Ref = useRef<THREE.Group>(null);
+  const scarfSegment3Ref = useRef<THREE.Group>(null);
+  const scarfSegment4Ref = useRef<THREE.Group>(null);
+  const scarfSegment5Ref = useRef<THREE.Group>(null);
+
+  // Animation clocks
+  const walkPhase = useRef(0);
+  const idlePhase = useRef(0);
+  const currentSpeed = useRef(0);
+
+  useFrame((_, delta) => {
+    const isMoving = isMovingRef.current;
+    const targetSpeed = isMoving ? 1.0 : 0.0;
+    // Slower blend for smoother walk/idle transitions
+    currentSpeed.current += (targetSpeed - currentSpeed.current) * Math.min(1, delta * 5);
+    const speed = currentSpeed.current;
+
+    // Slightly slower walk cycle for a more relaxed gait
+    walkPhase.current += delta * 7.5 * (speed > 0.1 ? speed : 0.4);
+    idlePhase.current += delta * 2.0;
+
+    const wT = walkPhase.current;
+    const iT = idlePhase.current;
+
+    // === LEGS: hip swing + knee flexion ===
+    if (leftHipRef.current && rightHipRef.current) {
+      const hipSwing = Math.sin(wT) * 0.55 * speed;
+      leftHipRef.current.rotation.x = hipSwing;
+      rightHipRef.current.rotation.x = -hipSwing;
+      leftHipRef.current.position.y = HIP_Y + Math.max(0, Math.sin(wT)) * 0.025 * speed;
+      rightHipRef.current.position.y = HIP_Y + Math.max(0, -Math.sin(wT)) * 0.025 * speed;
+    }
+    if (leftKneeRef.current && rightKneeRef.current) {
+      const leftFlex = Math.pow(Math.max(0, Math.cos(wT)), 1.4) * 1.15 * speed;
+      const rightFlex = Math.pow(Math.max(0, -Math.cos(wT)), 1.4) * 1.15 * speed;
+      leftKneeRef.current.rotation.x = -leftFlex - 0.05 - Math.sin(iT * 1.3) * 0.012 * (1 - speed);
+      rightKneeRef.current.rotation.x = -rightFlex - 0.05 - Math.sin(iT * 1.3) * 0.012 * (1 - speed);
+    }
+
+    // === ARMS: small holding-pose sway, not a full walking swing (the
+    // character is hugging the potato against its chest) ===
+    if (leftShoulderRef.current && rightShoulderRef.current) {
+      const sway = Math.sin(wT) * 0.06 * speed;
+      leftShoulderRef.current.rotation.x = sway + Math.sin(iT) * 0.02;
+      rightShoulderRef.current.rotation.x = -sway + Math.sin(iT) * 0.02;
+    }
+    if (leftElbowRef.current && rightElbowRef.current) {
+      const flex = Math.sin(iT * 1.1) * 0.03;
+      leftElbowRef.current.rotation.x = flex;
+      rightElbowRef.current.rotation.x = flex;
+    }
+
+    // === BODY & HIPS BOBBING ===
+    if (bodyGroupRef.current) {
+      const stepBob = Math.abs(Math.sin(wT)) * 0.026 * speed;
+      const breathBob = Math.sin(iT) * 0.01 * (1 - speed);
+      bodyGroupRef.current.position.y = stepBob + breathBob;
+      bodyGroupRef.current.rotation.y = Math.sin(wT) * 0.06 * speed;
+    }
+
+    // === CHEST BREATHING & TWIST ===
+    if (chestGroupRef.current) {
+      chestGroupRef.current.rotation.y = -Math.sin(wT) * 0.045 * speed;
+      chestGroupRef.current.rotation.x = Math.sin(iT * 1.5) * 0.015 * (1 - speed) + speed * 0.03;
+    }
+
+    // === HEAD BOB & TILT ===
+    if (headGroupRef.current) {
+      headGroupRef.current.rotation.y = Math.sin(wT * 0.5) * 0.05 * speed + Math.sin(iT * 0.5) * 0.04;
+      headGroupRef.current.rotation.z = Math.sin(wT) * 0.02 * speed;
+      headGroupRef.current.rotation.x = Math.sin(iT) * 0.02 * (1 - speed) - speed * 0.02;
+    }
+
+    // === HAIR SWAY ===
+    if (hairGroupRef.current) {
+      hairGroupRef.current.rotation.x = Math.sin(wT * 2) * 0.035 * speed + Math.sin(iT * 1.8) * 0.015;
+    }
+
+    // === DYNAMIC FLOWING SCARF ===
+    const windT = performance.now() * 0.005;
+    const waveFreq = 2.6 + speed * 3.2;
+    const waveAmp = 0.16 + speed * 0.22;
+
+    if (scarfSegment1Ref.current) {
+      scarfSegment1Ref.current.rotation.x = 0.1 + speed * 0.2 + Math.sin(windT * waveFreq) * waveAmp * 0.4;
+      scarfSegment1Ref.current.rotation.y = 0.55 + Math.cos(windT * waveFreq * 0.7) * 0.12;
+    }
+    if (scarfSegment2Ref.current) {
+      scarfSegment2Ref.current.rotation.x = 0.08 + speed * 0.15 + Math.sin(windT * waveFreq - 0.7) * waveAmp * 0.8;
+      scarfSegment2Ref.current.rotation.y = Math.sin(windT * waveFreq * 0.6 - 0.5) * 0.18;
+    }
+    if (scarfSegment3Ref.current) {
+      scarfSegment3Ref.current.rotation.x = 0.06 + speed * 0.12 + Math.sin(windT * waveFreq - 1.4) * waveAmp * 1.0;
+      scarfSegment3Ref.current.rotation.y = Math.sin(windT * waveFreq * 0.6 - 1.0) * 0.22;
+    }
+    if (scarfSegment4Ref.current) {
+      scarfSegment4Ref.current.rotation.x = speed * 0.1 + Math.sin(windT * waveFreq - 2.1) * waveAmp * 1.2;
+      scarfSegment4Ref.current.rotation.y = Math.sin(windT * waveFreq * 0.6 - 1.5) * 0.26;
+    }
+    if (scarfSegment5Ref.current) {
+      scarfSegment5Ref.current.rotation.x = speed * 0.08 + Math.sin(windT * waveFreq - 2.8) * waveAmp * 1.4;
+      scarfSegment5Ref.current.rotation.y = Math.sin(windT * waveFreq * 0.6 - 2.0) * 0.3;
+    }
+
+    // === LEAN TILT (TURNING) ===
+    if (rootGroupRef.current && leanRef) {
+      rootGroupRef.current.rotation.z = leanRef.current;
+    }
+  });
+
 
   return (
     <group ref={rootGroupRef} scale={1.0}>

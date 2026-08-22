@@ -25,7 +25,7 @@ function Tree({ latitude, longitude, scale = 1 }: TreeProps) {
     forward.sub(normal.clone().multiplyScalar(forward.dot(normal))).normalize();
     const quat = buildSurfaceOrientation(normal, forward);
     return { position: pos, orientation: quat };
-  }, [latitude, longitude]);
+  }, [latitude, longitude, config.radius]);
 
   return (
     <group position={position} quaternion={orientation} scale={scale}>

@@ -305,8 +305,6 @@ function SingleVolcano({
 /*  (near the north pole where the character spawns).                 */
 /* ------------------------------------------------------------------ */
 export default function Volcanoes() {
-  const { config } = usePlanet();
-
   return (
     <group>
       {/* Active Volcano #1 — breakfast cooking volcano (slightly tallest) */}

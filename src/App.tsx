@@ -1,5 +1,5 @@
 import { Canvas } from '@react-three/fiber';
-import { Suspense, useRef, useState, useEffect } from 'react';
+import { Suspense, useRef, useState, useEffect, useCallback } from 'react';
 import * as THREE from 'three';
 import Lights from './components/Lights';
 import CameraRig from './components/CameraRig';
@@ -14,7 +14,9 @@ import Asteroid327 from './components/Asteroid327';
 import Asteroid328 from './components/Asteroid328';
 import Asteroid329 from './components/Asteroid329';
 import Asteroid330 from './components/Asteroid330';
+import PlanetEarth from './components/PlanetEarth';
 import TravelUI from './components/TravelUI';
+import LandingScreen from './components/LandingScreen';
 import { CHARACTER_HEIGHT } from './constants';
 import type { CharacterState } from './types';
 import { PlanetProvider, usePlanet } from './contexts/PlanetContext';
@@ -53,6 +55,7 @@ function GameContent() {
           {planetIndex === 4 && <Asteroid328 onCollidersReady={setColliders} />}
           {planetIndex === 5 && <Asteroid329 onCollidersReady={setColliders} />}
           {planetIndex === 6 && <Asteroid330 onCollidersReady={setColliders} />}
+          {planetIndex === 7 && <PlanetEarth onCollidersReady={setColliders} />}
 
           <Character stateRef={characterState} colliders={colliders} />
           <CameraRig stateRef={characterState} />
@@ -65,30 +68,31 @@ function GameContent() {
           bottom: 20,
           left: '50%',
           transform: 'translateX(-50%)',
-          color: '#e2e8f0',
-          fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-          fontSize: 13,
-          letterSpacing: '0.02em',
-          background: 'rgba(15, 17, 26, 0.65)',
-          backdropFilter: 'blur(12px)',
-          border: '1px solid rgba(255, 255, 255, 0.1)',
-          padding: '8px 18px',
-          borderRadius: 24,
-          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.35)',
+          color: 'rgba(255, 250, 240, 0.7)',
+          fontFamily: "'Cinzel', Georgia, serif",
+          fontSize: 11,
+          letterSpacing: '0.05em',
+          background: 'rgba(30, 35, 45, 0.35)',
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
+          border: '1px solid rgba(255, 255, 255, 0.08)',
+          padding: '8px 20px',
+          borderRadius: 20,
+          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.12)',
           pointerEvents: 'none',
           userSelect: 'none',
           display: 'flex',
-          gap: 16,
+          gap: 14,
           alignItems: 'center',
         }}
       >
-        <span><strong>WASD / Yön</strong> Hareket</span>
-        <span style={{ opacity: 0.3 }}>|</span>
-        <span><strong>Space</strong> Zıpla</span>
-        <span style={{ opacity: 0.3 }}>|</span>
-        <span><strong>Sol Tık + Sürükle</strong> Kamerayı Çevir</span>
-        <span style={{ opacity: 0.3 }}>|</span>
-        <span><strong>Tekerlek</strong> Zoom</span>
+        <span><strong style={{ color: 'rgba(255, 250, 240, 0.9)' }}>WASD</strong> Hareket</span>
+        <span style={{ opacity: 0.2 }}>·</span>
+        <span><strong style={{ color: 'rgba(255, 250, 240, 0.9)' }}>Space</strong> Zıpla</span>
+        <span style={{ opacity: 0.2 }}>·</span>
+        <span><strong style={{ color: 'rgba(255, 250, 240, 0.9)' }}>Sürükle</strong> Kamera</span>
+        <span style={{ opacity: 0.2 }}>·</span>
+        <span><strong style={{ color: 'rgba(255, 250, 240, 0.9)' }}>Tekerlek</strong> Zoom</span>
       </div>
 
       <DialogueUI stateRef={characterState} />
@@ -98,11 +102,18 @@ function GameContent() {
 }
 
 export default function App() {
+  const [showLanding, setShowLanding] = useState(true);
+
+  const handleEnter = useCallback(() => {
+    setShowLanding(false);
+  }, []);
+
   return (
     <div style={{ width: '100vw', height: '100vh', background: '#4a90e2', position: 'relative' }}>
       <PlanetProvider>
-        <GameContent />
+        {!showLanding && <GameContent />}
       </PlanetProvider>
+      {showLanding && <LandingScreen onEnter={handleEnter} />}
     </div>
   );
 }
